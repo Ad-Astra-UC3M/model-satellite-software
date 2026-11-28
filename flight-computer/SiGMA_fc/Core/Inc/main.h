@@ -57,10 +57,12 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-#define PWM_SERVO1_Pin GPIO_PIN_0
-#define PWM_SERVO1_GPIO_Port GPIOB
-#define PWM_SERVO2_Pin GPIO_PIN_1
-#define PWM_SERVO2_GPIO_Port GPIOB
+#define LED_STATUS_Pin GPIO_PIN_13
+#define LED_STATUS_GPIO_Port GPIOC
+#define PWM_SRV1_Pin GPIO_PIN_0
+#define PWM_SRV1_GPIO_Port GPIOB
+#define PWM_SRV2_Pin GPIO_PIN_1
+#define PWM_SRV2_GPIO_Port GPIOB
 #define CORTE_SERVOS_Pin GPIO_PIN_10
 #define CORTE_SERVOS_GPIO_Port GPIOB
 #define SD_CS_Pin GPIO_PIN_12
@@ -72,8 +74,8 @@ void Error_Handler(void);
 #define GPS_PPS_Pin GPIO_PIN_3
 #define GPS_PPS_GPIO_Port GPIOB
 #define GPS_PPS_EXTI_IRQn EXTI3_IRQn
-#define PWM_SERVO3_Pin GPIO_PIN_5
-#define PWM_SERVO3_GPIO_Port GPIOB
+#define PWM_SRV3_Pin GPIO_PIN_5
+#define PWM_SRV3_GPIO_Port GPIOB
 #define BZ_CTRL_Pin GPIO_PIN_9
 #define BZ_CTRL_GPIO_Port GPIOB
 

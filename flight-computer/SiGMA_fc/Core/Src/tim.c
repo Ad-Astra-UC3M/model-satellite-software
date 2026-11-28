@@ -120,7 +120,7 @@ void HAL_TIM_MspPostInit(TIM_HandleTypeDef* timHandle)
     PB1     ------> TIM3_CH4
     PB5     ------> TIM3_CH2
     */
-    GPIO_InitStruct.Pin = PWM_SERVO1_Pin|PWM_SERVO2_Pin|PWM_SERVO3_Pin;
+    GPIO_InitStruct.Pin = PWM_SRV1_Pin|PWM_SRV2_Pin|PWM_SRV3_Pin;
     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
     GPIO_InitStruct.Pull = GPIO_NOPULL;
     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
