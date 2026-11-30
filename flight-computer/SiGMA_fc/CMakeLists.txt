@@ -44,12 +44,24 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 
 # Add sources to executable
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
-    # Add user sources here
+    Core/Src/devices/atgm336h.c
+    Core/Src/devices/battery.c
+    Core/Src/devices/bmp388.c
+    Core/Src/devices/bno055.c
+    Core/Src/devices/buzzer.c
+    Core/Src/devices/led.c
+    Core/Src/devices/nmea.c
+    Core/Src/devices/servo_power.c
+    Core/Src/devices/servo.c 
+    Core/Src/devices/user_diskio_spi.c
+    Core/Src/devices/wio_e5.c
+    Core/Src/app/app.c
 )
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
-    # Add user defined include paths
+    Core/Inc/devices
+    Core/Inc/app
 )
 
 # Add project symbols (macros)
