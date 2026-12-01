@@ -21,7 +21,7 @@
 #include "rtc.h"
 
 /* USER CODE BEGIN 0 */
-
+#include "persist.h"
 /* USER CODE END 0 */
 
 RTC_HandleTypeDef hrtc;
@@ -56,7 +56,12 @@ void MX_RTC_Init(void)
   }
 
   /* USER CODE BEGIN Check_RTC_BKUP */
-
+  // Requisito 18: si los registros de backup dicen que el RTC ya estaba en hora
+  // (ha sido un reinicio de la MCU, no un arranque en frío), NO lo ponemos a
+  // 00:00:00. Así la hora de misión continúa.
+  if (persist_is_valid()) {
+    return;
+  }
   /* USER CODE END Check_RTC_BKUP */
 
   /** Initialize RTC and set the Time and Date

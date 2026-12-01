@@ -56,6 +56,9 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Core/Src/devices/user_diskio_spi.c
     Core/Src/devices/wio_e5.c
     Core/Src/app/app.c
+    Core/Src/app/bench_test.c
+    Core/Src/app/logger.c
+    Core/Src/app/persist.c
 )
 
 # Add include paths
@@ -68,6 +71,9 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
 target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined symbols
 )
+
+# Permitir decimales (%f) en printf/snprintf con newlib-nano (lo usa logger.c)
+target_link_options(${CMAKE_PROJECT_NAME} PRIVATE -u _printf_float)
 
 # Remove wrong libob.a library dependency when using cpp files
 list(REMOVE_ITEM CMAKE_C_IMPLICIT_LINK_LIBRARIES ob)
