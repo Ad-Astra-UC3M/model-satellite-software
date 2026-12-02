@@ -1,23 +1,46 @@
 #include "stm32f4xx_hal.h"
+#include <stdio.h>           // snprintf
 
 #include "bench_test.h"
 #include "board_config.h"
 #include "sat_data.h"
 
-
+#include "atgm336h.h"
 #include "battery.h"
+#include "bno055.h"
 #include "buzzer.h"
 #include "led.h"
-#include "logger.h"
-#include "persist.h"
 #include "servo.h"
 #include "servo_power.h"
+#include "wio_e5.h"
+
+#include "commands.h"
+#include "flight_fsm.h"
+#include "ias.h"
+#include "logger.h"
+#include "sensors.h"
+#include "telemetry.h"
 
 
 /* ¿Ha fallado algo durante la prueba?
  * Está fuera de las funciones para que la puedas ver en el Watch del depurador.
  * false = todo bien (LED parpadea) / true = algo falló (LED fijo). */
 bool bench_error = false;
+
+/* Calibración del BNO055, de 0 (nada) a 3 (calibrado). Para verla en el Watch. */
+uint8_t imu_cal_sys, imu_cal_gyro, imu_cal_accel, imu_cal_mag;
+
+/* GPS: ¿llegan frases? (cableado OK) y pulsos PPS recibidos. Para verlo en el Watch. */
+bool     gps_alive = false;
+uint32_t gps_pps = 0;
+
+/* Último mensaje recibido por radio y su RSSI. Para verlo en el Watch. */
+char    bench_last_rx[WIO_E5_MAX_MSG];
+int16_t bench_last_rssi = 0;
+
+/* Barrido automático de servos. Se para en cuanto llega un comando,
+ * para no pisar lo que haya hecho (SERVO, SEPARAR, PARACAIDAS...). */
+static bool servo_sweep = true;
 
 
 /* Pone los 3 servos en la posición de "cerrado/bloqueado". */
@@ -44,10 +67,14 @@ void bench_test_init(void)
     if (!servo_init()) {
         bench_error = true;
     }
-    // 2. Decir a los servos dónde ponerse ANTES de darles corriente
-    servos_closed();
+    // 2. Estado de vuelo (en banco se queda en 0) y servos en su sitio ANTES de darles corriente
+    flight_fsm_init();
     // 3. Ahora sí, dar corriente (así no dan un salto al encender)
     servo_power_on();
+
+    // --- Sensores (BMP388, BNO055, GPS) y radio ---
+    if (!sensors_init()) bench_error = true;   // ~1,5 s
+    if (!wio_e5_init())  bench_error = true;   // ~1 s
 
     // --- SD: abrir el archivo de log ---
     // Si packet_number > 0 es que había un vuelo/prueba en curso antes de un
@@ -67,7 +94,18 @@ void bench_test_loop(void)
 {
     uint32_t now = HAL_GetTick();      // ¿qué hora es? (ms desde el encendido)
 
-    // --- Tarea 1: batería ---
+    // --- Tarea 1: radio y comandos de tierra (en cada vuelta) ---
+    wio_e5_update();
+    char msg[WIO_E5_MAX_MSG];
+    if (wio_e5_receive(msg, sizeof(msg))) {
+        snprintf(bench_last_rx, sizeof(bench_last_rx), "%s", msg);
+        bench_last_rssi = wio_e5_last_rssi();
+        if (commands_handle(msg)) {
+            servo_sweep = false;           // ha llegado un comando: parar el barrido
+        }
+    }
+
+    // --- Tarea 2: batería ---
     static uint32_t last_bat = 0;      // cuándo medí la batería por última vez
 
     if (now - last_bat >= VBAT_PERIOD_MS) {
@@ -77,11 +115,25 @@ void bench_test_loop(void)
         }
     }
 
-    // --- Tarea 2: servos (alternar cerrado <-> abierto) ---
+    // --- Tarea 3: sensores (BMP388 + BNO055 + GPS) ---
+    static uint32_t last_sensor = 0;
+
+    if (now - last_sensor >= SENSOR_PERIOD_MS) {
+        last_sensor = now;
+        if (!sensors_update(&sat)) {
+            bench_error = true;
+        }
+        bno055_calibration(&imu_cal_sys, &imu_cal_gyro, &imu_cal_accel, &imu_cal_mag);
+        gps_alive = atgm336h_alive();
+        gps_pps   = atgm336h_pps_count();
+    }
+
+    // --- Tarea 4: servos (alternar cerrado <-> abierto), solo en estado 0 ---
     static uint32_t last_servo = 0;
     static bool servos_are_open = false;  // ¿en qué posición están ahora?
 
-    if (now - last_servo >= SERVO_TEST_PERIOD_MS) {
+    if (servo_sweep && flight_fsm_state() == FSM_PREFLIGHT &&
+        now - last_servo >= SERVO_TEST_PERIOD_MS) {
         last_servo = now;
         if (servos_are_open) {
             servos_closed();
@@ -91,19 +143,19 @@ void bench_test_loop(void)
         servos_are_open = !servos_are_open;   // la próxima vez, al revés
     }
 
-    // --- Tarea 3: guardar una línea en la SD a 1 Hz (req. 19) ---
-    static uint32_t last_log = 0;
+    // --- Tarea 5: telemetría por radio + SD a 1 Hz (req. 19) ---
+    static uint32_t last_tlm = 0;
 
-    if (now - last_log >= TELEMETRY_PERIOD_MS) {
-        last_log = now;
-        sat.packet_number++;              // en vuelo lo hará telemetry; en banco, aquí
-        persist_set_packet_number(sat.packet_number);   // guardarlo por si hay un reinicio
-        if (!logger_write(&sat)) {
+    if (now - last_tlm >= TELEMETRY_PERIOD_MS) {
+        last_tlm = now;
+        sat.status = flight_fsm_official_status();
+        ias_update(&sat);
+        if (!telemetry_send(&sat)) {      // suma 1 al paquete, lo guarda, SD + radio
             bench_error = true;
         }
     }
 
-    // --- Tarea 4: LED de estado ---
+    // --- Tarea 6: LED de estado ---
     static uint32_t last_led = 0;
 
     if (bench_error) {

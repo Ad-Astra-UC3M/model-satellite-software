@@ -1,21 +1,21 @@
 #include "logger.h"
-#include "board_config.h"
 #include "fatfs.h"     // FatFs + USERFatFS, USERFile, USERPath (generados por CubeMX)
-#include "rtc.h"       // hrtc, para la hora de misión
 #include <stdio.h>     // snprintf
+#include <string.h>    // strlen
 
 #define LOG_MAX_FILES  1000   // LOG000.CSV ... LOG999.CSV
 
 static bool log_open = false;   // ¿hay un archivo abierto y listo?
 
-/* Fila 1: títulos (orden del apartado 2.4).  Fila 2: unidades. */
+/* Fila 1: títulos (orden del apartado 2.4).  Fila 2: unidades.
+ * Tienen que coincidir con las columnas que monta telemetry_build() (telemetry.c). */
 static const char HEADER_TITLES[] =
     "PACKET NUMBER,SATELLITE STATUS,ERROR CODE,MISSION TIME,PRESSURE,"
     "ALTITUDE,DESCENT RATE,TEMP,BATTERY VOLTAGE,GPS LATITUDE,"
     "GPS LONGITUDE,GPS ALTITUDE,PITCH,ROLL,YAW,DLDLDL,TEAM NUMBER\r\n";
 
 static const char HEADER_UNITS[] =
-    "-,-,-,hh:mm:ss,Pa,"
+    "-,-,-,dd/mm/aaaa hh:mm:ss,Pa,"
     "m,m/s,C,V,deg,"
     "deg,m,deg,deg,deg,-,-\r\n";
 
@@ -79,40 +79,12 @@ bool logger_init(bool resume_flight)
     return true;
 }
 
-bool logger_write(const sat_data_t *s)
+bool logger_write_line(const char *line)
 {
     if (!log_open) return false;
 
-    // Hora de misión desde el RTC (más adelante la ajustará time_sync).
-    // Ojo: la HAL exige leer la fecha DESPUÉS de la hora, aunque no la usemos.
-    RTC_TimeTypeDef t = {0};
-    RTC_DateTypeDef d = {0};
-    HAL_RTC_GetTime(&hrtc, &t, RTC_FORMAT_BIN);
-    HAL_RTC_GetDate(&hrtc, &d, RTC_FORMAT_BIN);
-
-    char line[256];
-    int len = snprintf(line, sizeof(line),
-        "%lu,%u,%s,%02u:%02u:%02u,%.1f,"
-        "%.1f,%.2f,%.1f,%.2f,%.6f,"
-        "%.6f,%.1f,%.1f,%.1f,%.1f,%s,%s\r\n",
-        (unsigned long)s->packet_number,
-        (unsigned)s->status,
-        s->error_code,
-        (unsigned)t.Hours, (unsigned)t.Minutes, (unsigned)t.Seconds,
-        s->pressure_pa,
-        s->altitude_m,
-        s->descent_rate,
-        s->temperature_c,
-        s->vbat,
-        s->gps_lat,
-        s->gps_lon,
-        s->gps_alt,
-        s->pitch, s->roll, s->yaw,
-        LOG_DLDLDL,
-        TEAM_NUMBER);
-
-    if (len <= 0 || len >= (int)sizeof(line)) return false;
-    if (!write_text(line, (UINT)len)) return false;
+    if (!write_text(line, (UINT)strlen(line))) return false;
+    if (!write_text("\r\n", 2)) return false;
 
     // f_sync = guardar YA en la tarjeta. Si se corta la corriente,
     // como mucho se pierde la última línea.

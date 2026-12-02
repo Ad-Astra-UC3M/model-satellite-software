@@ -3,12 +3,12 @@
  * - Si hay un vuelo en curso (p. ej. la MCU se reinició en pleno vuelo), se
  *   reabre el ÚLTIMO archivo y se sigue escribiendo al final: un vuelo = un archivo.
  * - Columnas en el orden del apartado 2.4, con fila de títulos y fila de unidades.
+ * - La línea de datos la monta telemetry.c, así la SD y la radio llevan lo mismo.
  */
 #ifndef LOGGER_H
 #define LOGGER_H
 
 #include <stdbool.h>
-#include "sat_data.h"
 
 /**
  * Monta la SD y abre el archivo de log.
@@ -19,9 +19,9 @@
 bool logger_init(bool resume_flight);
 
 /**
- * Escribe una línea con los datos actuales de *s y la guarda en la tarjeta (f_sync).
+ * Escribe una línea (sin salto de línea; se añade aquí) y la guarda en la tarjeta (f_sync).
  * @return true si se ha escrito bien.
  */
-bool logger_write(const sat_data_t *s);
+bool logger_write_line(const char *line);
 
 #endif /* LOGGER_H */

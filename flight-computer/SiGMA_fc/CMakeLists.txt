@@ -52,13 +52,20 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Core/Src/devices/led.c
     Core/Src/devices/nmea.c
     Core/Src/devices/servo_power.c
-    Core/Src/devices/servo.c 
+    Core/Src/devices/servo.c
+    Core/Src/devices/uart_rx.c
     Core/Src/devices/user_diskio_spi.c
     Core/Src/devices/wio_e5.c
     Core/Src/app/app.c
     Core/Src/app/bench_test.c
+    Core/Src/app/commands.c
+    Core/Src/app/flight_fsm.c
+    Core/Src/app/ias.c
     Core/Src/app/logger.c
     Core/Src/app/persist.c
+    Core/Src/app/sensors.c
+    Core/Src/app/telemetry.c
+    Core/Src/app/time_sync.c
 )
 
 # Add include paths

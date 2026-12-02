@@ -2,6 +2,7 @@
  * - Tabla de constantes de la placa: todos los números de configuración en un solo sitio.
  * - El resto del código usa el nombre, nunca el número escrito a mano.
  * - Si cambia algo (batería, ángulos, periodos), se cambia solo aquí.
+ * - Lo marcado como AJUSTAR son valores típicos a confirmar con la normativa / pruebas.
  */
 #ifndef BOARD_CONFIG_H
 #define BOARD_CONFIG_H
@@ -16,8 +17,19 @@
 #define ADC_MAX_COUNTS        4095.0f
 #define VBAT_PERIOD_MS        500   // cada 500 ms mido la batería y la subo a sat.vbat
 
-/* ---------- I2C ---------- */
+/* ---------- I2C (BMP388 + BNO055) ---------- */
+#define GROUND_PRESSURE_SAMPLES  10     // medidas que se promedian para fijar la presión del suelo (0 m)
+#define DESCENT_RATE_ALPHA       0.2f   // filtro de la velocidad de descenso (0–1; más bajo = más suave, más lento)
 
+/* ---------- GPS (USART2) ---------- */
+#define GPS_TIMEOUT_MS        2000   // si no llega ninguna frase en este tiempo, el GPS se da por perdido
+
+/* ---------- Radio Wio-E5 (USART1), LoRa P2P — la estación de tierra tiene que usar lo mismo ---------- */
+#define RADIO_FREQ_MHZ        868
+#define RADIO_SF              7      // spreading factor (7 = más rápido, 12 = más alcance)
+#define RADIO_BW_KHZ          125    // ancho de banda
+#define RADIO_TX_POWER_DBM    14     // potencia de emisión (máx. legal en 868 MHz: 14 dBm)
+#define RADIO_TX_TIMEOUT_MS   3000   // si no llega "TX DONE" en este tiempo, se da el envío por terminado
 
 /* ---------- Servos ---------- */
 #define SEP_LOCKED_DEG     0.0f //separación cápsula
@@ -31,13 +43,43 @@
 #define SERVO_PULSE_MAX_US  2500    // 180°
 #define SERVO_TEST_PERIOD_MS 2000   // prueba en banco: cada 2 s los servos cambian cerrado <-> abierto
 
+/* ---------- Estados de vuelo (flight_fsm) — AJUSTAR ---------- */
+#define ASCENT_DETECT_ALT_M    10.0f   // por encima de esto (armado) se considera que está subiendo → código 1
+#define MIN_APOGEE_ALT_M      100.0f   // el apogeo solo cuenta si antes ha subido al menos esto
+#define APOGEE_DROP_M           5.0f   // apogeo = ha bajado esto desde la altitud máxima → Liberación
+#define RELEASE_CONFIRM_MS     1000    // tiempo en Liberación antes de pasar a Descenso conjunto
+#define SEPARATION_ALT_M      400.0f   // altitud de separación de la carga útil (SRV1)
+#define SEPARATION_CONFIRM_MS  1000    // tiempo en Separación antes de pasar a Paracaídas
+#define ARMS_DELAY_MS          2000    // tiempo en Paracaídas antes de abrir los brazos (SRV3)
+#define EMERGENCY_DESCENT_RATE 14.0f   // m/s: tras separar, más rápido que esto...
+#define EMERGENCY_TIME_MS      2000    // ...durante este tiempo → paracaídas de emergencia (SRV2)
+#define LANDED_ALT_M           10.0f   // aterrizado: por debajo de esta altitud...
+#define LANDED_RATE             1.0f   // ...con velocidad menor que esta (m/s)...
+#define LANDED_TIME_MS         5000    // ...durante este tiempo
+#define PAYLOAD_RATE_MIN        8.0f   // velocidad de descenso correcta de la carga útil (código de error 1)
+#define PAYLOAD_RATE_MAX       10.0f
+#define BEACON_PERIOD_MS       1000    // baliza tras aterrizar: buzzer 1 s sí / 1 s no
+
 /* ---------- Tiempos del ciclo ---------- */
-#define SENSOR_PERIOD_MS      50 //lectura del sensor y subida a SD
+#define SENSOR_PERIOD_MS      50 //lectura de sensores y máquina de estados
 #define LED_PERIOD_MS         500 //parpadeo del led
 
 /* ---------- Telemetría ---------- */
 #define TELEMETRY_PERIOD_MS  1000   // enviar por radio cada 1 Hz (y escribir en la SD a la vez, req. 19)
-#define TEAM_NUMBER          "0000" // PENDIENTE: poner vuestro número de equipo
-#define LOG_DLDLDL           ""     // PENDIENTE: columna DLDLDL* del apartado 2.4 (vacía de momento)
+#define TEAM_NUMBER          "0000" // PENDIENTE: poner vuestro número de equipo (también es el TEAM_ID de los comandos)
+
+/* ---------- Comandos de tierra: CMD,<TEAM_ID>,<COMANDO>,<ARG> ---------- */
+#define CMD_PREFIX     "CMD"
+#define CMD_SEPARATE   "SEPARAR"        // obligatorio (req. 7): separación manual, también en tierra
+#define CMD_PARACHUTE  "PARACAIDAS"     // obligatorio (req. 10): paracaídas de emergencia
+#define CMD_DLDLDL     "DLDLDL"         // BONUS-2: código de 6 caracteres, solo tras la separación
+#define CMD_CAL        "CAL"            // presión del suelo = altitud 0 (estados 0 y 1)
+#define CMD_SET_TIME   "SET_TIME"       // ARG = "dd/mm/aaaa hh:mm:ss"
+#define CMD_RESET      "RESET_MISION"   // paquete y estado a 0 (solo en estado 0)
+#define CMD_ARM        "ARM"            // de estado 0 a 1 (sustituye al pin de armado)
+#define CMD_SERVO      "SERVO"          // ARG = "<1|2|3> <ángulo>" (solo en estado 0)
+#define CMD_BUZZER     "BUZZER"         // ARG = "ON" / "OFF" (solo en estado 0)
+#define CMD_ACK_OK     "OK"
+#define CMD_ACK_ERR    "ERR"
 
 #endif /* BOARD_CONFIG_H */
