@@ -14,6 +14,11 @@
 #include <ctype.h>           // isdigit, isalpha, toupper
 
 
+/* El comando FIN solo vale si la prueba en banco lo ha activado */
+static bool finish_allowed = false;
+static bool finish_requested = false;
+
+
 /* ---------- Ayudas ---------- */
 
 /** Quita espacios y saltos de línea del final. */
@@ -78,6 +83,13 @@ static bool cmd_buzzer(const char *arg)
     return false;
 }
 
+static bool cmd_finish(void)
+{
+    if (!finish_allowed) return false;   // en la misión real no existe
+    finish_requested = true;
+    return true;
+}
+
 /** Ejecuta el comando. @return true = OK, false = ERR. */
 static bool execute(const char *name, const char *arg)
 {
@@ -90,11 +102,22 @@ static bool execute(const char *name, const char *arg)
     if (strcmp(name, CMD_ARM) == 0)        return flight_fsm_arm();
     if (strcmp(name, CMD_SERVO) == 0)      return cmd_servo(arg);
     if (strcmp(name, CMD_BUZZER) == 0)     return cmd_buzzer(arg);
+    if (strcmp(name, CMD_FINISH) == 0)     return cmd_finish();
     return false;                          // comando desconocido
 }
 
 
-/* ---------- Función pública ---------- */
+/* ---------- Funciones públicas ---------- */
+
+void commands_allow_finish(void)
+{
+    finish_allowed = true;
+}
+
+bool commands_finish_requested(void)
+{
+    return finish_requested;
+}
 
 bool commands_handle(const char *msg)
 {

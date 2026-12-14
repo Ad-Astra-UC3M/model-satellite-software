@@ -90,3 +90,10 @@ bool logger_write_line(const char *line)
     // como mucho se pierde la última línea.
     return f_sync(&USERFile) == FR_OK;
 }
+
+bool logger_close(void)
+{
+    if (!log_open) return false;
+    log_open = false;
+    return f_close(&USERFile) == FR_OK;
+}
