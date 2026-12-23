@@ -106,7 +106,10 @@ void flight_fsm_update(sat_data_t *s)
         break;
 
     case FSM_SEPARATION:
-        if (now - state_since >= SEPARATION_CONFIRM_MS) enter(FSM_PARACHUTE);
+       if (now - state_since >= SEPARATION_CONFIRM_MS) {
+            if (PARACHUTE_OPENS_IN_FSM) flight_fsm_emergency_chute();
+            enter(FSM_PARACHUTE);
+        }
         break;
 
     case FSM_PARACHUTE:
@@ -129,7 +132,7 @@ void flight_fsm_update(sat_data_t *s)
     }
 
     // Paracaídas de emergencia automático: después de separar, si baja demasiado rápido un rato
-    if (state >= FSM_SEPARATION && state < FSM_LANDED && !(flags & FLAG_EMERGENCY)) {
+    if (EMERGENCY_AUTO_ENABLED && state >= FSM_SEPARATION && state < FSM_LANDED && !(flags & FLAG_EMERGENCY)) {
         if (s->descent_rate > EMERGENCY_DESCENT_RATE) {
             if (fast_since == 0) fast_since = now;
             if (now - fast_since >= EMERGENCY_TIME_MS) flight_fsm_emergency_chute();
