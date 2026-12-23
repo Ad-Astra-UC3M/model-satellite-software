@@ -47,13 +47,13 @@
 #define ASCENT_DETECT_ALT_M    5.0f   // por encima de esto (armado) se considera que está subiendo → código 1
 #define MIN_APOGEE_ALT_M      20.0f   // el apogeo solo cuenta si antes ha subido al menos esto
 #define APOGEE_DROP_M           3.0f   // apogeo = ha bajado esto desde la altitud máxima → Liberación
-#define RELEASE_CONFIRM_MS     1000    // tiempo en Liberación antes de pasar a Descenso conjunto
-#define SEPARATION_ALT_M      400.0f   // altitud de separación de la carga útil (SRV1)
-#define SEPARATION_CONFIRM_MS  1000    // tiempo en Separación antes de pasar a Paracaídas
-#define ARMS_DELAY_MS          2000    // tiempo en Paracaídas antes de abrir los brazos (SRV3)
+#define RELEASE_CONFIRM_MS     500    // tiempo en Liberación antes de pasar a Descenso conjunto
+#define SEPARATION_ALT_M      30.0f   // altitud de separación de la carga útil (SRV1)
+#define SEPARATION_CONFIRM_MS  500    // tiempo en Separación antes de pasar a Paracaídas
+#define ARMS_DELAY_MS          1000    // tiempo en Paracaídas antes de abrir los brazos (SRV3)
 #define EMERGENCY_DESCENT_RATE 14.0f   // m/s: tras separar, más rápido que esto...
 #define EMERGENCY_TIME_MS      2000    // ...durante este tiempo → paracaídas de emergencia (SRV2)
-#define LANDED_ALT_M           10.0f   // aterrizado: por debajo de esta altitud...
+#define LANDED_ALT_M           3.0f   // aterrizado: por debajo de esta altitud...
 #define LANDED_RATE             1.0f   // ...con velocidad menor que esta (m/s)...
 #define LANDED_TIME_MS         5000    // ...durante este tiempo
 #define PAYLOAD_RATE_MIN        8.0f   // velocidad de descenso correcta de la carga útil (código de error 1)
