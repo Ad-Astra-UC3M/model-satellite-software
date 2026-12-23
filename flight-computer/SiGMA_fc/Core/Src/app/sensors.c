@@ -4,12 +4,16 @@
 #include "bmp388.h"
 #include "bno055.h"
 #include "atgm336h.h"
+#include "kalman.h"
 #include "stm32f4xx_hal.h"   // HAL_GetTick, HAL_Delay
+#include <math.h>            // NAN
 
 static float    ground_pa = 0.0f;     // presión del suelo (Pa) = altitud 0 m
 static float    last_alt = 0.0f;      // altitud de la lectura anterior
 static uint32_t last_tick = 0;        // cuándo fue la lectura anterior
 static bool     first_reading = true; // la primera vez no hay con qué comparar
+static kalman_t kf_baro;              // filtro solo con barómetro
+static kalman_t kf_accel;             // filtro con barómetro + acelerómetro
 
 
 bool sensors_init(void)
@@ -56,6 +60,8 @@ bool sensors_update(sat_data_t *s)
             last_alt = s->altitude_m;
             last_tick = now;
             first_reading = false;
+            kalman_reset(&kf_baro);        // arranque o CAL: los filtros empiezan de cero
+            kalman_reset(&kf_accel);
         }
         float dt = (now - last_tick) / 1000.0f;   // segundos desde la lectura anterior
         if (dt > 0.0f) {
@@ -64,6 +70,16 @@ bool sensors_update(sat_data_t *s)
         }
         last_alt = s->altitude_m;
         last_tick = now;
+
+        // Kalman en paralelo: descent_rate (arriba) sigue siendo la que decide el vuelo
+        float accel_up;
+        if (!bno055_read_vertical_accel(&accel_up)) accel_up = NAN;   // solo barómetro
+        kalman_update(&kf_baro, s->altitude_m, dt);
+        kalman_update_accel(&kf_accel, s->altitude_m, accel_up, dt);
+        s->kalman_altitude_m       = kf_baro.altitude_m;
+        s->kalman_descent_rate     = kalman_descent_rate(&kf_baro);
+        s->kalman_acc_altitude_m   = kf_accel.altitude_m;
+        s->kalman_acc_descent_rate = kalman_descent_rate(&kf_accel);
     } else {
         ok = false;
     }

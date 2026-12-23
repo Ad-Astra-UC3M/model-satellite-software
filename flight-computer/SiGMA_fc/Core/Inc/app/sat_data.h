@@ -31,6 +31,12 @@ typedef struct {
     uint8_t  gps_sats;          // satélites GPS en uso
     bool     separated;
     bool     emergency_chute;
+
+    /* Filtros de Kalman en paralelo (para comparar; todavía no deciden nada) */
+    float    kalman_altitude_m;        // solo barómetro
+    float    kalman_descent_rate;      // m/s, positivo = bajando
+    float    kalman_acc_altitude_m;    // barómetro + acelerómetro
+    float    kalman_acc_descent_rate;
 } sat_data_t;
 
 extern sat_data_t sat;   // "existe una ficha llamada sat en algún .c"

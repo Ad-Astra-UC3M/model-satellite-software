@@ -1,6 +1,7 @@
 #include "bno055.h"
 #include "main.h"    // IMU_RST_Pin, IMU_RST_GPIO_Port
 #include "i2c.h"     // hi2c1
+#include <math.h>    // sqrtf
 
 /* ---------- Direcciones I2C posibles (pin ADR a GND = 0x28, a VCC = 0x29) ---------- */
 #define BNO055_ADDR_LOW    (0x28 << 1)   // la HAL usa la dirección desplazada 1 bit
@@ -10,6 +11,7 @@
 #define REG_CHIP_ID     0x00   // vale 0xA0
 #define REG_PAGE_ID     0x07
 #define REG_EULER       0x1A   // 6 bytes: yaw (heading), roll, pitch
+#define REG_LIN_ACCEL   0x28   // 6 bytes: aceleración sin gravedad; detrás (0x2E), 6 de gravedad
 #define REG_CALIB_STAT  0x35
 #define REG_UNIT_SEL    0x3B
 #define REG_OPR_MODE    0x3D
@@ -23,6 +25,8 @@
 #define UNITS_DEFAULT   0x00   // m/s², grados, °C, orientación "Windows"
 
 #define EULER_LSB_PER_DEG  16.0f   // 1 grado = 16 cuentas
+#define ACCEL_LSB_PER_MS2  100.0f  // 1 m/s² = 100 cuentas
+#define MIN_GRAVITY_MS2    8.0f    // por debajo, la fusión aún no da un vector válido
 #define I2C_TIMEOUT_MS     10
 
 static uint16_t dev_addr = 0;   // dirección detectada (0 = no encontrado)
@@ -90,6 +94,25 @@ bool bno055_read(float *pitch, float *roll, float *yaw)
     *yaw   = h / EULER_LSB_PER_DEG;
     *roll  = r / EULER_LSB_PER_DEG;
     *pitch = p / EULER_LSB_PER_DEG;
+    return true;
+}
+
+bool bno055_read_vertical_accel(float *accel_up_ms2)
+{
+    if (dev_addr == 0) return false;
+
+    uint8_t d[12];    // aceleración lineal X,Y,Z y gravedad X,Y,Z, en una sola lectura
+    if (!read_regs(REG_LIN_ACCEL, d, sizeof(d))) return false;
+
+    float v[6];
+    for (int i = 0; i < 6; i++) {
+        v[i] = (int16_t)(d[2 * i + 1] << 8 | d[2 * i]) / ACCEL_LSB_PER_MS2;
+    }
+
+    float g = sqrtf(v[3] * v[3] + v[4] * v[4] + v[5] * v[5]);
+    if (g < MIN_GRAVITY_MS2) return false;
+
+    *accel_up_ms2 = (v[0] * v[3] + v[1] * v[4] + v[2] * v[5]) / g;
     return true;
 }
 

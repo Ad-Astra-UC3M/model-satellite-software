@@ -26,6 +26,14 @@ bool bno055_init(void);
 bool bno055_read(float *pitch, float *roll, float *yaw);
 
 /**
+ * Lee la aceleración vertical en ejes de tierra, sin gravedad (m/s², positivo = hacia arriba).
+ * Proyecta la aceleración lineal sobre el vector de gravedad, así que vale aunque esté inclinado.
+ * El signo hay que comprobarlo en banco: al levantar la placa de golpe debe salir positivo.
+ * @return false si falla la lectura o la fusión aún no da gravedad (no se toca *accel_up_ms2).
+ */
+bool bno055_read_vertical_accel(float *accel_up_ms2);
+
+/**
  * Estado de calibración de cada parte, de 0 (sin calibrar) a 3 (calibrado).
  * @return true si la lectura ha ido bien.
  */
