@@ -44,9 +44,9 @@
 #define SERVO_TEST_PERIOD_MS 2000   // prueba en banco: cada 2 s los servos cambian cerrado <-> abierto
 
 /* ---------- Estados de vuelo (flight_fsm) — AJUSTAR ---------- */
-#define ASCENT_DETECT_ALT_M    10.0f   // por encima de esto (armado) se considera que está subiendo → código 1
-#define MIN_APOGEE_ALT_M      100.0f   // el apogeo solo cuenta si antes ha subido al menos esto
-#define APOGEE_DROP_M           5.0f   // apogeo = ha bajado esto desde la altitud máxima → Liberación
+#define ASCENT_DETECT_ALT_M    5.0f   // por encima de esto (armado) se considera que está subiendo → código 1
+#define MIN_APOGEE_ALT_M      20.0f   // el apogeo solo cuenta si antes ha subido al menos esto
+#define APOGEE_DROP_M           3.0f   // apogeo = ha bajado esto desde la altitud máxima → Liberación
 #define RELEASE_CONFIRM_MS     1000    // tiempo en Liberación antes de pasar a Descenso conjunto
 #define SEPARATION_ALT_M      400.0f   // altitud de separación de la carga útil (SRV1)
 #define SEPARATION_CONFIRM_MS  1000    // tiempo en Separación antes de pasar a Paracaídas
