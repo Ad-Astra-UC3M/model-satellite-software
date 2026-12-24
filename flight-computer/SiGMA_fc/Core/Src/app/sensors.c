@@ -87,6 +87,12 @@ bool sensors_update(sat_data_t *s)
     // --- IMU: orientación ---
     if (!bno055_read(&s->pitch, &s->roll, &s->yaw)) ok = false;
 
+    // --- IMU: velocidad de giro (decide cuándo abrir los brazos) ---
+    if (!bno055_read_gyro(&s->gyro_dps)) {
+        s->gyro_dps = NAN;             // sin dato no se puede dar por estable
+        ok = false;
+    }
+
     // --- GPS ---
     atgm336h_update();
     nmea_data_t gps;

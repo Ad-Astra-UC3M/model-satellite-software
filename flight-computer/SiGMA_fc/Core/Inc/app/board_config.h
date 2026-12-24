@@ -50,7 +50,10 @@
 #define RELEASE_CONFIRM_MS     500    // tiempo en Liberación antes de pasar a Descenso conjunto
 #define SEPARATION_ALT_M      30.0f   // altitud de separación de la carga útil (SRV1)
 #define SEPARATION_CONFIRM_MS  500    // tiempo en Separación antes de pasar a Paracaídas
-#define ARMS_DELAY_MS          1000    // tiempo en Paracaídas antes de abrir los brazos (SRV3)
+#define ARMS_DELAY_MS          1000    // tiempo mínimo en Paracaídas antes de poder abrir los brazos (SRV3)
+#define ARMS_STABLE_DPS        30.0f   // estable = gira menos que esto (°/s)... AJUSTAR
+#define ARMS_STABLE_TIME_MS    1000    // ...durante este tiempo seguido → abrir los brazos
+#define ARMS_TIMEOUT_MS        6000    // si no se estabiliza, abrirlos igualmente (0 = nunca)
 #define EMERGENCY_DESCENT_RATE 14.0f   // m/s: tras separar, más rápido que esto...
 #define EMERGENCY_TIME_MS      2000    // ...durante este tiempo → paracaídas de emergencia (SRV2)
 #define EMERGENCY_AUTO_ENABLED  0   // 1 = paracaídas de emergencia automático; 0 = desactivado (prueba edificio; real: 1)
@@ -58,8 +61,8 @@
 #define LANDED_ALT_M           3.0f   // aterrizado: por debajo de esta altitud...
 #define LANDED_RATE             1.0f   // ...con velocidad menor que esta (m/s)...
 #define LANDED_TIME_MS         5000    // ...durante este tiempo
-#define PAYLOAD_RATE_MIN        8.0f   // velocidad de descenso correcta de la carga útil (código de error 1)
-#define PAYLOAD_RATE_MAX       10.0f
+#define PAYLOAD_RATE_MIN        1.0f   // velocidad de descenso correcta de la carga útil (código de error 1). PROTOTIPO; competición: 8
+#define PAYLOAD_RATE_MAX        3.0f   // PROTOTIPO (solo paracaídas, ~2 m/s); competición: 10
 #define BEACON_PERIOD_MS       1000    // baliza tras aterrizar: buzzer 1 s sí / 1 s no
 
 /* ---------- Tiempos del ciclo ---------- */
@@ -74,11 +77,10 @@
 #define CMD_PREFIX     "CMD"
 #define CMD_SEPARATE   "SEPARAR"        // obligatorio (req. 7): separación manual, también en tierra
 #define CMD_PARACHUTE  "PARACAIDAS"     // obligatorio (req. 10): paracaídas de emergencia
-#define CMD_DLDLDL     "DLDLDL"         // BONUS-2: código de 6 caracteres, solo tras la separación
 #define CMD_CAL        "CAL"            // presión del suelo = altitud 0 (estados 0 y 1)
 #define CMD_SET_TIME   "SET_TIME"       // ARG = "dd/mm/aaaa hh:mm:ss"
-#define CMD_RESET      "RESET_MISION"   // paquete y estado a 0 (solo en estado 0)
-#define CMD_ARM        "ARM"            // de estado 0 a 1 (sustituye al pin de armado)
+#define CMD_RESET      "RESET_MISION"   // paquete y estado a 0 (en estado 0 o aterrizado)
+#define CMD_ARM        "ARM"            // armar a mano (normalmente se arma solo al encender)
 #define CMD_SERVO      "SERVO"          // ARG = "<1|2|3> <ángulo>" (solo en estado 0)
 #define CMD_BUZZER     "BUZZER"         // ARG = "ON" / "OFF" (solo en estado 0)
 #define CMD_FINISH     "FIN"            // solo en la prueba en banco: termina la prueba

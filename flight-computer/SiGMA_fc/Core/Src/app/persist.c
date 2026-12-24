@@ -8,8 +8,6 @@
 #define REG_PACKET      RTC_BKP_DR1
 #define REG_GROUND_PA   RTC_BKP_DR2    // presión del suelo (float guardado como 32 bits)
 #define REG_FSM         RTC_BKP_DR3    // estado (byte bajo) + banderas (segundo byte)
-#define REG_DLDLDL_A    RTC_BKP_DR4    // DLDLDL: caracteres 0–3
-#define REG_DLDLDL_B    RTC_BKP_DR5    // DLDLDL: caracteres 4–5
 
 bool persist_is_valid(void)
 {
@@ -64,30 +62,8 @@ void persist_set_fsm(uint8_t state, uint8_t flags)
     HAL_RTCEx_BKUPWrite(&hrtc, REG_FSM, (uint32_t)state | ((uint32_t)flags << 8));
 }
 
-void persist_get_dldldl(char out[7])
-{
-    uint32_t a = HAL_RTCEx_BKUPRead(&hrtc, REG_DLDLDL_A);
-    uint32_t b = HAL_RTCEx_BKUPRead(&hrtc, REG_DLDLDL_B);
-    memcpy(&out[0], &a, 4);
-    memcpy(&out[4], &b, 2);
-    out[6] = '\0';
-}
-
-void persist_set_dldldl(const char *code)
-{
-    char buf[8] = {0};
-    strncpy(buf, code, 6);
-    uint32_t a, b = 0;
-    memcpy(&a, &buf[0], 4);
-    memcpy(&b, &buf[4], 2);
-    HAL_RTCEx_BKUPWrite(&hrtc, REG_DLDLDL_A, a);
-    HAL_RTCEx_BKUPWrite(&hrtc, REG_DLDLDL_B, b);
-}
-
 void persist_new_mission(void)
 {
     HAL_RTCEx_BKUPWrite(&hrtc, REG_PACKET, 0);
     HAL_RTCEx_BKUPWrite(&hrtc, REG_FSM, 0);
-    HAL_RTCEx_BKUPWrite(&hrtc, REG_DLDLDL_A, 0);
-    HAL_RTCEx_BKUPWrite(&hrtc, REG_DLDLDL_B, 0);
 }

@@ -6,7 +6,7 @@
 
 void ias_update(sat_data_t *s)
 {
-    // 1. Velocidad de descenso fuera de 8–10 m/s (solo tiene sentido en el descenso de la carga útil: estado 4)
+    // 1. Velocidad de descenso fuera de PAYLOAD_RATE_MIN–MAX (solo tiene sentido en el descenso de la carga útil: estado 4)
     uint8_t e1 = (s->status == 4) &&
                  (s->descent_rate < PAYLOAD_RATE_MIN || s->descent_rate > PAYLOAD_RATE_MAX);
     // 2. Sin datos de posición GPS

@@ -26,6 +26,12 @@ bool bno055_init(void);
 bool bno055_read(float *pitch, float *roll, float *yaw);
 
 /**
+ * Lee cuánto está girando el sensor: módulo de la velocidad angular en los 3 ejes (°/s).
+ * @return false si falla la lectura (no se toca *rate_dps).
+ */
+bool bno055_read_gyro(float *rate_dps);
+
+/**
  * Lee la aceleración vertical en ejes de tierra, sin gravedad (m/s², positivo = hacia arriba).
  * Proyecta la aceleración lineal sobre el vector de gravedad, así que vale aunque esté inclinado.
  * El signo hay que comprobarlo en banco: al levantar la placa de golpe debe salir positivo.

@@ -10,6 +10,7 @@
 /* ---------- Registros (página 0) ---------- */
 #define REG_CHIP_ID     0x00   // vale 0xA0
 #define REG_PAGE_ID     0x07
+#define REG_GYRO        0x14   // 6 bytes: velocidad angular X, Y, Z
 #define REG_EULER       0x1A   // 6 bytes: yaw (heading), roll, pitch
 #define REG_LIN_ACCEL   0x28   // 6 bytes: aceleración sin gravedad; detrás (0x2E), 6 de gravedad
 #define REG_CALIB_STAT  0x35
@@ -25,6 +26,7 @@
 #define UNITS_DEFAULT   0x00   // m/s², grados, °C, orientación "Windows"
 
 #define EULER_LSB_PER_DEG  16.0f   // 1 grado = 16 cuentas
+#define GYRO_LSB_PER_DPS   16.0f   // 1 °/s = 16 cuentas
 #define ACCEL_LSB_PER_MS2  100.0f  // 1 m/s² = 100 cuentas
 #define MIN_GRAVITY_MS2    8.0f    // por debajo, la fusión aún no da un vector válido
 #define I2C_TIMEOUT_MS     10
@@ -94,6 +96,22 @@ bool bno055_read(float *pitch, float *roll, float *yaw)
     *yaw   = h / EULER_LSB_PER_DEG;
     *roll  = r / EULER_LSB_PER_DEG;
     *pitch = p / EULER_LSB_PER_DEG;
+    return true;
+}
+
+bool bno055_read_gyro(float *rate_dps)
+{
+    if (dev_addr == 0) return false;
+
+    uint8_t d[6];
+    if (!read_regs(REG_GYRO, d, sizeof(d))) return false;
+
+    float sum = 0.0f;
+    for (int i = 0; i < 3; i++) {
+        float w = (int16_t)(d[2 * i + 1] << 8 | d[2 * i]) / GYRO_LSB_PER_DPS;
+        sum += w * w;
+    }
+    *rate_dps = sqrtf(sum);
     return true;
 }
 

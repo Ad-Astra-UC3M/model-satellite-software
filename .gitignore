@@ -26,3 +26,4 @@ Thumbs.db
 __pycache__/
 *.pyc
 .venv/
+ground-station/logs/

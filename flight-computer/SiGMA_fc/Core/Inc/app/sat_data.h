@@ -24,9 +24,9 @@ typedef struct {
     double   gps_lon;
     float    gps_alt;
     float    pitch, roll, yaw;  // grados
-    char     dldldl[7];         // código del BONUS-2 ("" si no hay), lo pone commands
 
     /* Datos internos (no van en el paquete) */
+    float    gyro_dps;          // velocidad de giro total (°/s); NAN si falla la lectura
     bool     gps_fix;
     uint8_t  gps_sats;          // satélites GPS en uso
     bool     separated;

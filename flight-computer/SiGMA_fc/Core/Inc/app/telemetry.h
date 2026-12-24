@@ -3,9 +3,10 @@
  * - Formato (apartado 2.4), campos separados por comas:
  *   <PACKET NUMBER>, <SATELLITE STATUS>, <ERROR CODE>, <MISSION TIME>, <PRESSURE>,
  *   <ALTITUDE>, <DESCENT RATE>, <TEMP>, <BATTERY VOLTAGE>, <GPS LATITUDE>,
- *   <GPS LONGITUDE>, <GPS ALTITUDE>, <PITCH>, <ROLL>, <YAW>, <DLDLDL*>, <TEAM NUMBER>
- * - Si hay un ACK de comando pendiente, se añade al final del paquete de RADIO
- *   (",ACK=<COMANDO>:OK"); la línea de la SD se queda con las columnas oficiales.
+ *   <GPS LONGITUDE>, <GPS ALTITUDE>, <PITCH>, <ROLL>, <YAW>, <TEAM NUMBER>
+ * - Al paquete de RADIO se le añaden las estimaciones de Kalman
+ *   (",KF=alt;descenso;alt_acc;descenso_acc") y, si hay un ACK de comando pendiente,
+ *   ",ACK=<COMANDO>:OK"; la línea de la SD se queda con las columnas oficiales.
  */
 #ifndef TELEMETRY_H
 #define TELEMETRY_H

@@ -8,6 +8,7 @@
 #include <string.h>
 
 #define TELEMETRY_MAX_LEN  200
+#define KALMAN_MAX_LEN      48     // ",KF=..." que se añade solo por radio
 
 static char ack[48];              // ACK pendiente ("" = ninguno)
 
@@ -20,7 +21,7 @@ int telemetry_build(const sat_data_t *s, char *out, size_t size)
     return snprintf(out, size,
         "%lu,%u,%s,%s,%.1f,"
         "%.1f,%.2f,%.1f,%.2f,%.6f,"
-        "%.6f,%.1f,%.1f,%.1f,%.1f,%s,%s",
+        "%.6f,%.1f,%.1f,%.1f,%.1f,%s",
         (unsigned long)s->packet_number,
         (unsigned)s->status,
         s->error_code,
@@ -34,7 +35,6 @@ int telemetry_build(const sat_data_t *s, char *out, size_t size)
         s->gps_lon,
         s->gps_alt,
         s->pitch, s->roll, s->yaw,
-        s->dldldl,
         TEAM_NUMBER);
 }
 
@@ -52,16 +52,16 @@ bool telemetry_send(sat_data_t *s)
     // 3. SD: columnas oficiales
     bool sd_ok = logger_write_line(line);
 
-    // 4. Radio: el mismo paquete + el ACK pendiente, si lo hay
-    bool radio_ok;
-    if (ack[0] != '\0') {
-        char radio[TELEMETRY_MAX_LEN + sizeof(ack) + 8];
-        snprintf(radio, sizeof(radio), "%s,ACK=%s", line, ack);
-        radio_ok = wio_e5_send(radio);
-        if (radio_ok) ack[0] = '\0';    // si no sale, se reintenta en la siguiente
-    } else {
-        radio_ok = wio_e5_send(line);
-    }
+    // 4. Radio: el mismo paquete + los filtros de Kalman + el ACK pendiente, si lo hay
+    //    KF=<altitud>;<descenso> (solo barómetro);<altitud>;<descenso> (con acelerómetro)
+    char radio[TELEMETRY_MAX_LEN + KALMAN_MAX_LEN + sizeof(ack) + 8];
+    int n = snprintf(radio, sizeof(radio), "%s,KF=%.1f;%.2f;%.1f;%.2f", line,
+                     s->kalman_altitude_m, s->kalman_descent_rate,
+                     s->kalman_acc_altitude_m, s->kalman_acc_descent_rate);
+    if (ack[0] != '\0') snprintf(radio + n, sizeof(radio) - (size_t)n, ",ACK=%s", ack);
+
+    bool radio_ok = wio_e5_send(radio);
+    if (radio_ok) ack[0] = '\0';        // si no sale, se reintenta en la siguiente
 
     return sd_ok && radio_ok;
 }

@@ -1,7 +1,7 @@
 /**
  * - Guarda datos en los registros de backup del RTC, que no se borran al reiniciar la MCU.
  * - Así el número de paquete, la hora de misión, la referencia de altitud, el estado de
- *   vuelo y el DLDLDL continúan tras un reinicio (req. 17 y 18).
+ *   vuelo continúan tras un reinicio (req. 17 y 18).
  * - Se borran si se quita toda la alimentación y no hay pila en VBAT.
  */
 #ifndef PERSIST_H
@@ -32,11 +32,7 @@ void persist_set_ground_pressure(float ground_pa);
 void persist_get_fsm(uint8_t *state, uint8_t *flags);
 void persist_set_fsm(uint8_t state, uint8_t flags);
 
-/** Código DLDLDL recibido de tierra (6 caracteres + '\0'; "" si no hay). */
-void persist_get_dldldl(char out[7]);
-void persist_set_dldldl(const char *code);
-
-/** Misión nueva: número de paquete, estado de vuelo y DLDLDL a 0 (la presión del suelo se mantiene: eso lo hace CAL). */
+/** Misión nueva: número de paquete, estado de vuelo a 0 (la presión del suelo se mantiene: eso lo hace CAL). */
 void persist_new_mission(void);
 
 #endif /* PERSIST_H */

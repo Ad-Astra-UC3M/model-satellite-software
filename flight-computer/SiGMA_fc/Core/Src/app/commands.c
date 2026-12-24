@@ -11,7 +11,6 @@
 #include "wio_e5.h"          // WIO_E5_MAX_MSG
 #include <stdio.h>
 #include <string.h>
-#include <ctype.h>           // isdigit, isalpha, toupper
 
 
 /* El comando FIN solo vale si la prueba en banco lo ha activado */
@@ -28,41 +27,21 @@ static void trim_end(char *s)
     while (n > 0 && (s[n - 1] == ' ' || s[n - 1] == '\r' || s[n - 1] == '\n')) s[--n] = '\0';
 }
 
-/** ¿Es un código Dígito-Letra-Dígito-Letra-Dígito-Letra? */
-static bool valid_dldldl(const char *c)
-{
-    if (strlen(c) != 6) return false;
-    for (int i = 0; i < 6; i++) {
-        bool ok = (i % 2 == 0) ? isdigit((unsigned char)c[i]) : isalpha((unsigned char)c[i]);
-        if (!ok) return false;
-    }
-    return true;
-}
-
 
 /* ---------- Cada comando ---------- */
 
-static bool cmd_dldldl(const char *arg)
-{
-    if (!sat.separated || !valid_dldldl(arg)) return false;   // solo después de la separación
-    for (int i = 0; i < 6; i++) sat.dldldl[i] = (char)toupper((unsigned char)arg[i]);
-    sat.dldldl[6] = '\0';
-    persist_set_dldldl(sat.dldldl);    // y va en la columna DLDLDL de la telemetría (SD + radio)
-    return true;
-}
-
 static bool cmd_reset_mission(void)
 {
-    if (!flight_fsm_reset()) return false;   // solo en estado 0
+    if (!flight_fsm_reset()) return false;   // solo en estado 0 o aterrizado
+    buzzer_off();                            // por si la baliza estaba sonando
     persist_new_mission();
     sat.packet_number = 0;                   // el siguiente paquete será el 1
-    sat.dldldl[0] = '\0';
     return true;
 }
 
 static bool cmd_servo(const char *arg)
 {
-    if (flight_fsm_state() != FSM_PREFLIGHT) return false;   // solo en estado 0
+    if (flight_fsm_official_status() != 0) return false;   // solo en estado 0
 
     unsigned id;
     int angle;
@@ -77,7 +56,7 @@ static bool cmd_servo(const char *arg)
 
 static bool cmd_buzzer(const char *arg)
 {
-    if (flight_fsm_state() != FSM_PREFLIGHT) return false;   // solo en estado 0
+    if (flight_fsm_official_status() != 0) return false;   // solo en estado 0
     if (strcmp(arg, "ON") == 0)  { buzzer_on();  return true; }
     if (strcmp(arg, "OFF") == 0) { buzzer_off(); return true; }
     return false;
@@ -95,7 +74,6 @@ static bool execute(const char *name, const char *arg)
 {
     if (strcmp(name, CMD_SEPARATE) == 0)   { flight_fsm_separate(); return true; }
     if (strcmp(name, CMD_PARACHUTE) == 0)  { flight_fsm_emergency_chute(); return true; }
-    if (strcmp(name, CMD_DLDLDL) == 0)     return cmd_dldldl(arg);
     if (strcmp(name, CMD_CAL) == 0)        return flight_fsm_state() <= FSM_ARMED && sensors_calibrate_ground();
     if (strcmp(name, CMD_SET_TIME) == 0)   return time_sync_set_from_string(arg);
     if (strcmp(name, CMD_RESET) == 0)      return cmd_reset_mission();

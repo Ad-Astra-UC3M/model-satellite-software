@@ -48,6 +48,14 @@ static void mission_init(void)
     if (!sensors_init()) mission_error = true;
     if (!wio_e5_init())  mission_error = true;
 
+    // --- Armado: el interruptor de encendido arma el satélite ---
+    // Solo si no había un vuelo en curso (tras un reinicio se continúa donde estaba).
+    // Antes se toma como 0 m el sitio donde se enciende.
+    if (flight_fsm_state() == FSM_PREFLIGHT) {
+        if (sensors_calibrate_ground()) flight_fsm_arm();
+        else mission_error = true;     // sin barómetro no se arma (queda el comando ARM)
+    }
+
     // --- SD: si había un vuelo en curso (packet_number > 0), seguir en el último LOG ---
     if (!logger_init(sat.packet_number > 0)) mission_error = true;
 
@@ -120,7 +128,6 @@ void app_init(void)
     // Requisito 17: recuperar lo guardado antes de un reinicio (0 / vacío si es un arranque en frío)
     persist_init();
     sat.packet_number = persist_get_packet_number();
-    persist_get_dldldl(sat.dldldl);
 
 #if BENCH_MODE
     bench_test_init();

@@ -20,7 +20,7 @@
 /** Estados internos. */
 typedef enum {
     FSM_PREFLIGHT = 0,     // en tierra, sin armar
-    FSM_ARMED,             // armado (comando ARM): esperando lanzamiento y apogeo
+    FSM_ARMED,             // armado (al encender o ARM): esperando lanzamiento y apogeo
     FSM_RELEASE,           // liberado del cohete (apogeo detectado)
     FSM_JOINT_DESCENT,     // bajando contenedor + carga útil juntos
     FSM_SEPARATION,        // separando la carga útil (SRV1)
@@ -50,7 +50,7 @@ void flight_fsm_separate(void);
 /** Abre el paracaídas de emergencia (automático o comando PARACAIDAS): SRV2 + bit 4 del código de error. */
 void flight_fsm_emergency_chute(void);
 
-/** Comando RESET_MISION: vuelve a Pre-vuelo con los servos cerrados. @return false si no estaba en Pre-vuelo. */
+/** Comando RESET_MISION: cierra los servos y borra lo hecho. En estado oficial 0 o aterrizado. @return false en vuelo. */
 bool flight_fsm_reset(void);
 
 #endif /* FLIGHT_FSM_H */

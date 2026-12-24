@@ -20,6 +20,7 @@ static float       max_alt = 0.0f;      // altitud máxima vista (para detectar 
 static bool        ascent_seen = false; // ya ha empezado a subir (código oficial 1)
 static uint32_t    fast_since = 0;      // desde cuándo baja demasiado rápido (0 = no)
 static uint32_t    still_since = 0;     // desde cuándo parece estar quieto en el suelo (0 = no)
+static uint32_t    stable_since = 0;    // desde cuándo gira poco (0 = no)
 
 
 /* ---------- Ayudas ---------- */
@@ -62,6 +63,20 @@ static bool landed(const sat_data_t *s, uint32_t now)
 }
 
 
+/** ¿Toca abrir los brazos? Estable un rato (en el aire) o se ha agotado la espera. */
+static bool arms_ready(const sat_data_t *s, uint32_t now)
+{
+    uint32_t elapsed = now - state_since;
+    bool stable = elapsed >= ARMS_DELAY_MS && s->altitude_m > LANDED_ALT_M
+                  && s->gyro_dps < ARMS_STABLE_DPS;
+    if (!stable) stable_since = 0;
+    else if (stable_since == 0) stable_since = now;
+
+    if (stable && now - stable_since >= ARMS_STABLE_TIME_MS) return true;
+    return ARMS_TIMEOUT_MS > 0 && elapsed >= ARMS_TIMEOUT_MS && s->altitude_m > LANDED_ALT_M;
+}
+
+
 /* ---------- Funciones públicas ---------- */
 
 void flight_fsm_init(void)
@@ -86,7 +101,7 @@ void flight_fsm_update(sat_data_t *s)
 
     switch (state) {
     case FSM_PREFLIGHT:
-        break;                                       // solo sale con el comando ARM
+        break;                                       // sale al armar (encendido o comando ARM)
 
     case FSM_ARMED:
         if (alt > max_alt) max_alt = alt;
@@ -113,7 +128,7 @@ void flight_fsm_update(sat_data_t *s)
         break;
 
     case FSM_PARACHUTE:
-        if (now - state_since >= ARMS_DELAY_MS) {
+        if (arms_ready(s, now)) {
             servo_set_angle(SERVO_ARMS, ARMS_OPEN_DEG);
             flags |= FLAG_ARMS_OPEN;
             enter(FSM_ARMS);
@@ -197,10 +212,20 @@ void flight_fsm_emergency_chute(void)
 
 bool flight_fsm_reset(void)
 {
-    if (state != FSM_PREFLIGHT) return false;
+    // Se acepta en tierra: antes de volar (estado oficial 0) o ya aterrizado
+    bool was_landed = (state == FSM_LANDED);
+    if (!was_landed && flight_fsm_official_status() != 0) return false;
+
     flags = 0;
     place_servos();          // todo cerrado
-    enter(FSM_PREFLIGHT);
+    max_alt = 0.0f;
+    ascent_seen = false;
+    still_since = 0;
+    stable_since = 0;
+    fast_since = 0;
+    if (was_landed) servo_power_on();    // al aterrizar se habían dejado sin corriente
+    // Aterrizado vuelve a Pre-vuelo (se armará al encender o con ARM); si no, sigue como estaba
+    enter(was_landed ? FSM_PREFLIGHT : state);
     publish(&sat);
     return true;
 }

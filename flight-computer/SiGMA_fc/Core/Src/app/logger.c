@@ -12,12 +12,12 @@ static bool log_open = false;   // ¿hay un archivo abierto y listo?
 static const char HEADER_TITLES[] =
     "PACKET NUMBER,SATELLITE STATUS,ERROR CODE,MISSION TIME,PRESSURE,"
     "ALTITUDE,DESCENT RATE,TEMP,BATTERY VOLTAGE,GPS LATITUDE,"
-    "GPS LONGITUDE,GPS ALTITUDE,PITCH,ROLL,YAW,DLDLDL,TEAM NUMBER\r\n";
+    "GPS LONGITUDE,GPS ALTITUDE,PITCH,ROLL,YAW,TEAM NUMBER\r\n";
 
 static const char HEADER_UNITS[] =
     "-,-,-,dd/mm/aaaa hh:mm:ss,Pa,"
     "m,m/s,C,V,deg,"
-    "deg,m,deg,deg,deg,-,-\r\n";
+    "deg,m,deg,deg,deg,-\r\n";
 
 
 /** Escribe un texto completo en el archivo abierto. */
