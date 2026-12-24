@@ -21,10 +21,10 @@
 #define GROUND_PRESSURE_SAMPLES  10     // medidas que se promedian para fijar la presión del suelo (0 m)
 #define DESCENT_RATE_ALPHA       0.2f   // filtro de la velocidad de descenso (0–1; más bajo = más suave, más lento)
 
-/* ---------- GPS (USART2) ---------- */
+/* ---------- GPS (USART1) ---------- */
 #define GPS_TIMEOUT_MS        2000   // si no llega ninguna frase en este tiempo, el GPS se da por perdido
 
-/* ---------- Radio Wio-E5 (USART1), LoRa P2P — la estación de tierra tiene que usar lo mismo ---------- */
+/* ---------- Radio Wio-E5 (USART2), LoRa P2P — la estación de tierra tiene que usar lo mismo ---------- */
 #define RADIO_FREQ_MHZ        868
 #define RADIO_SF              7      // spreading factor (7 = más rápido, 12 = más alcance)
 #define RADIO_BW_KHZ          125    // ancho de banda

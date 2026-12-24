@@ -1,5 +1,5 @@
 /**
- * - Recepción por UART con DMA circular, compartida por el GPS (USART2) y la radio (USART1).
+ * - Recepción por UART con DMA circular, compartida por el GPS (USART1) y la radio (USART2).
  * - El DMA va copiando solo cada byte que llega a un buffer en anillo; aquí se leen
  *   los bytes nuevos sin bloquear y sin interrupciones por cada carácter.
  * - Si la UART da un error (p. ej. overrun), la recepción se reinicia sola.
@@ -13,7 +13,7 @@
 
 /** Un canal de recepción: qué UART y en qué buffer deja los bytes el DMA. */
 typedef struct {
-    UART_HandleTypeDef *huart;   // &huart1 o &huart2
+    UART_HandleTypeDef *huart;   // &huart1 (GPS) o &huart2 (radio)
     uint8_t  *buf;               // buffer en anillo (lo escribe el DMA)
     uint16_t  size;              // tamaño del buffer
     uint16_t  tail;              // siguiente posición que nos toca leer

@@ -11,7 +11,7 @@
 #define TX_MAX_PAYLOAD     240
 
 static uint8_t rx_buf[RADIO_RX_BUF_SIZE];
-static uart_rx_t rx = { &huart1, rx_buf, RADIO_RX_BUF_SIZE, 0 };
+static uart_rx_t rx = { &huart2, rx_buf, RADIO_RX_BUF_SIZE, 0 };
 
 /* Estado de la radio */
 typedef enum {
@@ -57,7 +57,7 @@ static bool at_cmd(const char *cmd, const char *expect, uint32_t timeout_ms)
 {
     uart_rx_flush(&rx);
     line_len = 0;
-    if (HAL_UART_Transmit(&huart1, (const uint8_t *)cmd, (uint16_t)strlen(cmd), 100) != HAL_OK) return false;
+    if (HAL_UART_Transmit(&huart2, (const uint8_t *)cmd, (uint16_t)strlen(cmd), 100) != HAL_OK) return false;
 
     uint32_t t0 = HAL_GetTick();
     while (HAL_GetTick() - t0 < timeout_ms) {
@@ -149,9 +149,9 @@ void wio_e5_update(void)
     }
 
     // Tras enviar, el módulo deja de escuchar: volver a ponerlo en recepción
-    if (state == RADIO_BACK_TO_RX && huart1.gState == HAL_UART_STATE_READY) {
+    if (state == RADIO_BACK_TO_RX && huart2.gState == HAL_UART_STATE_READY) {
         static const char cmd[] = "AT+TEST=RXLRPKT\r\n";
-        if (HAL_UART_Transmit_IT(&huart1, (const uint8_t *)cmd, sizeof(cmd) - 1) == HAL_OK) {
+        if (HAL_UART_Transmit_IT(&huart2, (const uint8_t *)cmd, sizeof(cmd) - 1) == HAL_OK) {
             state = RADIO_LISTENING;
         }
     }
@@ -165,7 +165,7 @@ bool wio_e5_send(const char *text)
     if (n == 0 || n > TX_MAX_PAYLOAD || strchr(text, '"') != NULL) return false;
 
     int len = snprintf(tx_buf, sizeof(tx_buf), "AT+TEST=TXLRSTR,\"%s\"\r\n", text);
-    if (HAL_UART_Transmit_IT(&huart1, (const uint8_t *)tx_buf, (uint16_t)len) != HAL_OK) return false;
+    if (HAL_UART_Transmit_IT(&huart2, (const uint8_t *)tx_buf, (uint16_t)len) != HAL_OK) return false;
 
     state = RADIO_SENDING;
     tx_start = HAL_GetTick();

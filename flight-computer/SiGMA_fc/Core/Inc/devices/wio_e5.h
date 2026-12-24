@@ -1,5 +1,5 @@
 /**
- * - Radio LoRa Wio-E5 por USART1 (PA9/PA10, 9600 baudios); reset en PA15 (RADIO_RST).
+ * - Radio LoRa Wio-E5 por USART2 (PA2/PA3, 9600 baudios); reset en PA15 (RADIO_RST).
  * - Modo LoRa P2P (modo TEST del módulo), sin red: habla directamente con otra
  *   radio LoRa en tierra configurada igual (RADIO_... en board_config.h).
  * - Se controla con comandos AT. El envío no bloquea: wio_e5_send() lo encarga y

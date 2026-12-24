@@ -1,6 +1,7 @@
 #include "servo.h"
 #include "board_config.h"
 #include "tim.h"
+#include "servo_power.h"
 
 /* TIM3 está configurado en CubeMX para que cada cuenta dure 1 µs
  * y el periodo sea de 20 ms (50 Hz). Por eso, en este archivo,
@@ -13,6 +14,7 @@ bool servo_init(void)
     if (HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_2) != HAL_OK) return false; // PB5
     if (HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_3) != HAL_OK) return false; // PB0
     if (HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_4) != HAL_OK) return false; // PB1
+    servo_power_off();   // sin señal en los pines hasta que se dé corriente
     return true;
 }
 

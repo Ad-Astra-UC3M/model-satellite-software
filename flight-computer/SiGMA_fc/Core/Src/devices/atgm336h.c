@@ -6,7 +6,7 @@
 #define GPS_RX_BUF_SIZE 512   // ~0,5 s de datos a 9600 baudios
 
 static uint8_t rx_buf[GPS_RX_BUF_SIZE];
-static uart_rx_t rx = { &huart2, rx_buf, GPS_RX_BUF_SIZE, 0 };
+static uart_rx_t rx = { &huart1, rx_buf, GPS_RX_BUF_SIZE, 0 };
 
 static nmea_parser_t parser;
 static nmea_data_t   data;

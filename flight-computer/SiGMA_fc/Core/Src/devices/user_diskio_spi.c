@@ -1,10 +1,10 @@
 #include "user_diskio_spi.h"
 #include "main.h"   // SD_CS_Pin, SD_CS_GPIO_Port
-#include "spi.h"    // hspi2
+#include "spi.h"    // hspi1
 
-/* ---------- Velocidades del SPI2 (reloj APB1 = 50 MHz) ---------- */
-#define SD_SPI_SLOW   SPI_BAUDRATEPRESCALER_128   // 50 MHz / 128 = 390 kHz (inicialización)
-#define SD_SPI_FAST   SPI_BAUDRATEPRESCALER_8     // 50 MHz / 8   = 6.25 MHz (lectura/escritura)
+/* ---------- Velocidades del SPI1 (reloj APB2 = 100 MHz) ---------- */
+#define SD_SPI_SLOW   SPI_BAUDRATEPRESCALER_256   // 100 MHz / 256 = 390 kHz (inicialización)
+#define SD_SPI_FAST   SPI_BAUDRATEPRESCALER_16    // 100 MHz / 16 = 6.25 MHz (lectura/escritura)
 
 /* ---------- Comandos SD (los ACMD llevan el bit 0x80) ---------- */
 #define CMD0    (0)          // GO_IDLE_STATE
@@ -36,10 +36,10 @@ static BYTE CardType = 0;
 
 static void spi_set_speed(uint32_t prescaler)
 {
-    __HAL_SPI_DISABLE(&hspi2);
-    MODIFY_REG(hspi2.Instance->CR1, SPI_CR1_BR, prescaler);
-    hspi2.Init.BaudRatePrescaler = prescaler;
-    __HAL_SPI_ENABLE(&hspi2);
+    __HAL_SPI_DISABLE(&hspi1);
+    MODIFY_REG(hspi1.Instance->CR1, SPI_CR1_BR, prescaler);
+    hspi1.Init.BaudRatePrescaler = prescaler;
+    __HAL_SPI_ENABLE(&hspi1);
 }
 
 static void cs_high(void) { HAL_GPIO_WritePin(SD_CS_GPIO_Port, SD_CS_Pin, GPIO_PIN_SET); }
@@ -49,7 +49,7 @@ static void cs_low(void)  { HAL_GPIO_WritePin(SD_CS_GPIO_Port, SD_CS_Pin, GPIO_P
 static BYTE xchg(BYTE data)
 {
     BYTE rx = 0xFF;
-    HAL_SPI_TransmitReceive(&hspi2, &data, &rx, 1, 50);
+    HAL_SPI_TransmitReceive(&hspi1, &data, &rx, 1, 50);
     return rx;
 }
 

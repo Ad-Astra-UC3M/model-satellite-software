@@ -1,5 +1,5 @@
 /**
- * - Driver de la tarjeta SD por SPI2 (CS = PB12).
+ * - Driver de la tarjeta SD por SPI1 (CS = PA4).
  * - Lee y escribe sectores de 512 bytes; los archivos los gestiona FatFs.
  * - No se llama directamente: lo usa FatFs a través de user_diskio.c. Para guardar datos, usa logger.h.
  * - Inicializa a ~390 kHz y luego sube a ~6 MHz.

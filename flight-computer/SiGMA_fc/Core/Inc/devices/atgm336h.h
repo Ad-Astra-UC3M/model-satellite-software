@@ -1,5 +1,5 @@
 /**
- * - GPS ATGM336H por USART2 (PA2/PA3, 9600 baudios) con recepción por DMA.
+ * - GPS ATGM336H por USART1 (PA9/PA10, 9600 baudios) con recepción por DMA.
  * - Envía frases NMEA una vez por segundo; nmea.c las interpreta.
  * - El pulso PPS (PB3) llega una vez por segundo cuando hay fix; aquí solo se cuenta.
  * - Sin cielo abierto (dentro de casa) normalmente no hay fix: es normal.

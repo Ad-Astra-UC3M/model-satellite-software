@@ -59,14 +59,14 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 #define LED_STATUS_Pin GPIO_PIN_13
 #define LED_STATUS_GPIO_Port GPIOC
+#define SD_CS_Pin GPIO_PIN_4
+#define SD_CS_GPIO_Port GPIOA
 #define PWM_SRV1_Pin GPIO_PIN_0
 #define PWM_SRV1_GPIO_Port GPIOB
 #define PWM_SRV2_Pin GPIO_PIN_1
 #define PWM_SRV2_GPIO_Port GPIOB
 #define CORTE_SERVOS_Pin GPIO_PIN_10
 #define CORTE_SERVOS_GPIO_Port GPIOB
-#define SD_CS_Pin GPIO_PIN_12
-#define SD_CS_GPIO_Port GPIOB
 #define IMU_RST_Pin GPIO_PIN_8
 #define IMU_RST_GPIO_Port GPIOA
 #define RADIO_RST_Pin GPIO_PIN_15
