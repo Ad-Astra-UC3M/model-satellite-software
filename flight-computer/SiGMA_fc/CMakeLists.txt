@@ -61,6 +61,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Core/Src/app/commands.c
     Core/Src/app/flight_fsm.c
     Core/Src/app/ias.c
+    Core/Src/app/kalman.c
     Core/Src/app/logger.c
     Core/Src/app/persist.c
     Core/Src/app/sensors.c
