@@ -35,6 +35,10 @@ void servo_set_angle(servo_id_t id, float angle_deg)
         printf("  [%6.2f s]  >>> %s -> %.0f grados\n", fake_ms / 1000.0f, servo_name[id], angle_deg);
     servo_deg[id] = angle_deg;
 }
+void servo_power_on(void)
+{
+    servo_power = true;
+}
 void servo_power_off(void)
 {
     if (servo_power) printf("  [%6.2f s]  >>> servos sin corriente (PB10)\n", fake_ms / 1000.0f);
@@ -68,8 +72,8 @@ static float noise(void)
 #define BUILDING_M      50.0f   // altura de la azotea
 #define CLIMB_RATE      2.0f    // m/s subiendo
 #define ROOF_WAIT_MS    3000    // se queda en la azotea antes de tirarlo
-#define JOINT_FALL      6.0f    // m/s: contenedor + carga con el paracaídas del contenedor
-#define PAYLOAD_FALL    9.0f    // m/s: carga útil sola con su paracaídas
+#define JOINT_FALL      3.0f    // m/s: contenedor + carga con el paracaídas del contenedor
+#define PAYLOAD_FALL    2.0f    // m/s: carga útil sola con su paracaídas (1-3 m/s en el prototipo)
 #define STEP_MS         SENSOR_PERIOD_MS
 
 int main(int argc, char **argv)
@@ -89,6 +93,7 @@ int main(int argc, char **argv)
     int order[16], n_order = 0;             // estados por los que pasa, en orden
     float last_alt = 0.0f;
     uint32_t landed_at = 0;
+    uint32_t t_sep = 0;                      // instante de la separación (para el giro inventado)
 
     for (fake_ms = 0; fake_ms <= 120000; fake_ms += STEP_MS) {
         /* 1) Física inventada: dónde está el satélite de verdad */
@@ -108,6 +113,10 @@ int main(int argc, char **argv)
         float rate = (last_alt - sat.altitude_m) / dt;      // positivo = bajando
         sat.descent_rate += DESCENT_RATE_ALPHA * (rate - sat.descent_rate);
         last_alt = sat.altitude_m;
+
+        /* Giroscopio inventado: casi quieto, y tras separar gira y se va amortiguando */
+        if (sat.separated && t_sep == 0) t_sep = fake_ms;
+        sat.gyro_dps = sat.separated ? 90.0f * expf(-(float)(fake_ms - t_sep) / 1000.0f) : 5.0f;
 
         /* 3) Comando ARM desde tierra */
         if (fake_ms == T_ARM_MS) {
