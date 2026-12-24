@@ -79,6 +79,7 @@
 #define CMD_ARM        "ARM"            // de estado 0 a 1 (sustituye al pin de armado)
 #define CMD_SERVO      "SERVO"          // ARG = "<1|2|3> <ángulo>" (solo en estado 0)
 #define CMD_BUZZER     "BUZZER"         // ARG = "ON" / "OFF" (solo en estado 0)
+#define CMD_FINISH     "FIN"            // solo en la prueba en banco: termina la prueba
 #define CMD_ACK_OK     "OK"
 #define CMD_ACK_ERR    "ERR"
 

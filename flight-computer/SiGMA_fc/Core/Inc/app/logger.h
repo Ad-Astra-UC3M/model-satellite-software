@@ -24,4 +24,7 @@ bool logger_init(bool resume_flight);
  */
 bool logger_write_line(const char *line);
 
+/** Guarda lo pendiente y cierra el archivo. Después ya no se escribe nada más. */
+bool logger_close(void);
+
 #endif /* LOGGER_H */

@@ -42,6 +42,9 @@ int16_t bench_last_rssi = 0;
  * para no pisar lo que haya hecho (SERVO, SEPARAR, PARACAIDAS...). */
 static bool servo_sweep = true;
 
+/* true después del comando FIN: la prueba ha terminado. Para verlo en el Watch. */
+bool bench_finished = false;
+
 
 /* Pone los 3 servos en la posición de "cerrado/bloqueado". */
 static void servos_closed(void)
@@ -59,9 +62,52 @@ static void servos_open(void)
     servo_set_angle(SERVO_ARMS,       ARMS_OPEN_DEG);
 }
 
+/* LED de estado: fijo si algo falló, parpadea si todo va bien. */
+static void status_led(uint32_t now)
+{
+    static uint32_t last_led = 0;
+
+    if (bench_error) {
+        led_on();                          // algo falló → LED fijo
+    } else if (now - last_led >= LED_PERIOD_MS) {
+        last_led = now;
+        led_toggle();                      // todo bien → parpadea
+    }
+}
+
+/* n pitidos cortos (bloquea; solo se usa al terminar la prueba). */
+static void beep(int n)
+{
+    for (int i = 0; i < n; i++) {
+        buzzer_on();
+        HAL_Delay(150);
+        buzzer_off();
+        HAL_Delay(150);
+    }
+}
+
+/* Comando FIN: servos cerrados, último paquete, SD cerrada y aviso con el buzzer. */
+static void finish_test(void)
+{
+    servo_sweep = false;
+    servos_closed();
+    flight_fsm_reset();                 // olvida SEPARAR / PARACAIDAS (solo en estado 0)
+
+    // Último paquete: lleva el ACK=FIN:OK a tierra y queda escrito en la SD
+    sat.status = flight_fsm_official_status();
+    ias_update(&sat);
+    if (!telemetry_send(&sat)) bench_error = true;
+    if (!logger_close())       bench_error = true;
+
+    bench_finished = true;
+    beep(bench_error ? 5 : 2);          // 2 = sin errores, 5 = hubo algún error
+}
+
 
 void bench_test_init(void)
 {
+    commands_allow_finish();            // FIN solo existe en la prueba en banco
+
     // --- Servos: el ORDEN importa ---
     // 1. Arrancar el PWM (si falla, lo apuntamos como error)
     if (!servo_init()) {
@@ -95,13 +141,23 @@ void bench_test_loop(void)
     uint32_t now = HAL_GetTick();      // ¿qué hora es? (ms desde el encendido)
 
     // --- Tarea 1: radio y comandos de tierra (en cada vuelta) ---
-    wio_e5_update();
+    wio_e5_update();                   // también tras FIN: termina de enviar el último paquete
+
+    if (bench_finished) {              // prueba terminada: solo el LED (reiniciar para repetirla)
+        status_led(now);
+        return;
+    }
+
     char msg[WIO_E5_MAX_MSG];
     if (wio_e5_receive(msg, sizeof(msg))) {
         snprintf(bench_last_rx, sizeof(bench_last_rx), "%s", msg);
         bench_last_rssi = wio_e5_last_rssi();
         if (commands_handle(msg)) {
             servo_sweep = false;           // ha llegado un comando: parar el barrido
+        }
+        if (commands_finish_requested()) {
+            finish_test();
+            return;
         }
     }
 
@@ -156,12 +212,5 @@ void bench_test_loop(void)
     }
 
     // --- Tarea 6: LED de estado ---
-    static uint32_t last_led = 0;
-
-    if (bench_error) {
-        led_on();                          // algo falló → LED fijo
-    } else if (now - last_led >= LED_PERIOD_MS) {
-        last_led = now;
-        led_toggle();                      // todo bien → parpadea
-    }
+    status_led(now);
 }
